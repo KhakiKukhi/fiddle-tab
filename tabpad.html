@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pretty.css">
 <style>
 /* VOICE: quiet, practical — a music stand, not a website
    IDEA: a sheet of tab on a stand you read from across the room
@@ -34,6 +35,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sa
 input[type=range]{width:min(220px,34vw);accent-color:var(--accent);height:44px}
 .size{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;min-width:3.5em}
 .spacer{flex:1}
+.seg{gap:0}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:10px 0 0 10px}
+.seg button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .home{color:var(--soft);text-decoration:none;font-size:15px}
 .home:hover{color:var(--accent)}
 select{font:600 16px "Instrument Sans",system-ui,sans-serif;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
@@ -51,6 +57,10 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </div>
   <button id="fit" class="primary">Fit width</button>
   <span class="spacer"></span>
+  <div class="grp seg" role="group" aria-label="View">
+    <button id="m-pretty" aria-pressed="false">Pretty</button>
+    <button id="m-raw" aria-pressed="true">Raw</button>
+  </div>
   <div class="grp">
     <button id="numbers" aria-pressed="true">Line numbers</button>
     <button id="clear">Clear</button>
@@ -66,6 +76,9 @@ textarea{flex:1;border:0;resize:none;background:transparent;color:var(--ink);pad
 textarea:focus{outline:none}
 textarea::placeholder{color:var(--soft)}
 #nums,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;line-height:1.5}
+.pretty{flex:1;display:none;overflow:auto;padding:.6em .9em 2em}
+.page.is-pretty .pretty{display:block}
+.page.is-pretty textarea,.page.is-pretty .gutter{display:none}
 .confirm{display:none;align-items:center;gap:10px;font-size:15px}
 .confirm.show{display:flex}
 </style>
@@ -73,8 +86,11 @@ textarea::placeholder{color:var(--soft)}
   <div class="gutter" id="gutter"><div id="nums">1</div></div>
   <textarea id="pad" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
     placeholder="Paste your sequence here…"></textarea>
+  <div id="pretty" class="pretty"></div>
 </div>
 
+<script src="parser.js"></script>
+<script src="pretty.js"></script>
 <script src="tunes.js"></script>
 <script>
 {
@@ -83,6 +99,9 @@ textarea::placeholder{color:var(--soft)}
   const gutter = document.getElementById('gutter');
   const range = document.getElementById('size');
   const sizeVal = document.getElementById('sizeVal');
+  const prettyEl = document.getElementById('pretty');
+  const page = document.querySelector('.page');
+  let mode = 'raw';
   const MIN = 12, MAX = 96;
   let size = Math.round(Math.min(32, Math.max(20, window.innerWidth / 40)));
 
@@ -90,6 +109,7 @@ textarea::placeholder{color:var(--soft)}
     size = Math.min(MAX, Math.max(MIN, Math.round(px)));
     pad.style.fontSize = size + 'px';
     nums.style.fontSize = size + 'px';
+    prettyEl.style.fontSize = size + 'px';
     range.value = size;
     sizeVal.textContent = size + ' px';
   }
@@ -109,6 +129,7 @@ textarea::placeholder{color:var(--soft)}
   // Largest size at which the longest line fits the editor's width
   const measure = document.createElement('canvas').getContext('2d');
   function fitWidth() {
+    if (mode === 'pretty') return fitPretty();
     const lines = pad.value.split('\n');
     const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
     if (!longest.trim()) return;
@@ -118,6 +139,33 @@ textarea::placeholder{color:var(--soft)}
     const widthAt100 = measure.measureText(longest).width;
     if (widthAt100 > 0) applySize(Math.floor(100 * avail / widthAt100));
   }
+
+  function fitPretty() {
+    const cs = getComputedStyle(prettyEl);
+    const avail = prettyEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    for (let i = 0; i < 3; i++) {           // sizes don't scale perfectly linearly: settle in a few steps
+      const w = window.FiddleTabPretty ? FiddleTabPretty.widestLine(prettyEl) : 0;
+      if (!w || avail <= 0) return;
+      const next = Math.floor(size * avail / w);
+      if (next === size) return;
+      applySize(next);
+    }
+  }
+
+  function renderPretty() {
+    if (window.FiddleTabPretty) FiddleTabPretty.render(prettyEl, pad.value);
+  }
+
+  function setMode(m) {
+    mode = m;
+    page.classList.toggle('is-pretty', m === 'pretty');
+    document.getElementById('m-pretty').setAttribute('aria-pressed', m === 'pretty');
+    document.getElementById('m-raw').setAttribute('aria-pressed', m === 'raw');
+    document.getElementById('numbers').hidden = m === 'pretty';
+    if (m === 'pretty') renderPretty();
+  }
+  document.getElementById('m-pretty').addEventListener('click', () => { setMode('pretty'); fitWidth(); });
+  document.getElementById('m-raw').addEventListener('click', () => { setMode('raw'); pad.focus(); });
 
   range.addEventListener('input', () => applySize(+range.value));
   document.getElementById('smaller').addEventListener('click', () => applySize(size - 2));
@@ -138,14 +186,14 @@ textarea::placeholder{color:var(--soft)}
     if (armed) {
       clearTimeout(armed); armed = null;
       clearBtn.textContent = 'Clear';
-      pad.value = ''; renderNumbers(); pad.focus();
+      pad.value = ''; renderNumbers(); setMode('raw'); pad.focus();
     } else {
       clearBtn.textContent = 'Tap again to clear';
       armed = setTimeout(() => { armed = null; clearBtn.textContent = 'Clear'; }, 3000);
     }
   });
 
-  pad.addEventListener('input', renderNumbers);
+  pad.addEventListener('input', () => { renderNumbers(); sel.value = ''; });
   pad.addEventListener('scroll', syncScroll);
   // After a paste, fit the new text to the screen automatically
   pad.addEventListener('paste', () => setTimeout(() => { renderNumbers(); fitWidth(); }, 0));
@@ -162,10 +210,11 @@ textarea::placeholder{color:var(--soft)}
   function loadTune(id) {
     const t = TUNES.find(x => x.id === id);
     if (!t) return;
-    pad.value = (t.sheet || t.seq).replace(/^\n+|\n+$/g, '');
+    pad.value = (t.text || '').replace(/^\n+|\n+$/g, '');
     sel.value = id;
     pad.scrollTop = 0; pad.scrollLeft = 0;
     renderNumbers();
+    setMode('pretty');
     fitWidth();
   }
   sel.addEventListener('change', () => { if (sel.value) { loadTune(sel.value); history.replaceState(null, '', '#' + sel.value); } });
@@ -175,6 +224,7 @@ textarea::placeholder{color:var(--soft)}
   // tabpad.html#leaveherjohnny opens that tune straight away
   const fromHash = decodeURIComponent(location.hash.slice(1));
   if (fromHash) loadTune(fromHash);
+  window.addEventListener('hashchange', () => loadTune(decodeURIComponent(location.hash.slice(1))));
   // re-fit once the monospace font has arrived, so the measurement is right
   if (document.fonts) document.fonts.ready.then(() => { if (sel.value) fitWidth(); });
 }

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pretty.css">
 <style>
 /* A tune book on a music stand: warm paper, ink, one amber accent (same as Tab Pad) */
 :root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--paper:light-dark(#fffdf8,#1f1b15);--ink:light-dark(#22201c,#ece6da);--soft:light-dark(#7d7568,#9a9283);--line:light-dark(#e2dacb,#332d24);--accent:light-dark(#b8571b,#f0a050)}
@@ -27,7 +28,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
 .tune h2{font-size:24px;line-height:1.15;margin:0}
 .meta{color:var(--soft);font-size:15px;margin:4px 0 0}
 .notes{margin:10px 0 0;font-size:16px}
-pre{font:15px/1.6 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;background:light-dark(#f7f1e5,#191611);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;overflow-x:auto;white-space:pre}
+.sheet{font-size:15px;background:light-dark(#f7f1e5,#191611);border:1px solid var(--line);border-radius:10px;padding:12px 14px 4px;margin:12px 0;overflow-x:auto}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .empty{color:var(--soft);padding:20px 0}
 details{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
@@ -66,10 +67,15 @@ td:first-child{font-family:"JetBrains Mono",ui-monospace,monospace;white-space:n
       <tr><td>A0&gt;A1</td><td>long-short (¾ + ¼); <code>&lt;</code> is short-long</td></tr>
       <tr><td>z</td><td>silence; <code>z_2</code> is two beats of silence</td></tr>
       <tr><td>| &nbsp; |: :|</td><td>bar line (just for reading); play the part between <code>|:</code> and <code>:|</code> twice</td></tr>
+      <tr><td>|:: ::|</td><td>one more colon, one more time round: three times in total</td></tr>
+      <tr><td>── Verse ──</td><td>section heading</td></tr>
+      <tr><td>[Old] [Man] [say,] | …</td><td>lyrics under a tab line: one <code>[cell]</code> per chunk; rests may be skipped or given <code>[]</code>; <code>|</code> keeps bars apart. In a repeat, the first lines are sung in turn.</td></tr>
     </table>
   </details>
 </div>
 
+<script src="parser.js"></script>
+<script src="pretty.js"></script>
 <script src="tunes.js"></script>
 <script>
 {
@@ -96,9 +102,11 @@ td:first-child{font-family:"JetBrains Mono",ui-monospace,monospace;white-space:n
       card.append(el('h2', null, t.name));
       card.append(el('p', 'meta', [t.origin, t.beats + ' beats per bar', '~' + t.bpm + ' BPM', t.strings].filter(Boolean).join(' · ')));
       if (t.notes) card.append(el('p', 'notes', t.notes));
-      card.append(el('pre', null, t.seq.replace(/^\n+|\n+$/g, '')));
+      const sheet = el('div', 'sheet');
+      if (window.FiddleTabPretty) FiddleTabPretty.render(sheet, t.text || '');
+      card.append(sheet);
       const acts = el('div', 'acts');
-      const read = el('a', 'btn primary', t.sheet ? 'Sing-along sheet in Tab Pad' : 'Read in Tab Pad');
+      const read = el('a', 'btn primary', 'Read in Tab Pad');
       read.href = 'tabpad.html#' + encodeURIComponent(t.id);
       const play = el('a', 'btn', 'Play in metronome');
       play.href = 'metronome.html#' + encodeURIComponent(t.id);

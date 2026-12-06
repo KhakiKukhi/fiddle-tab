@@ -362,7 +362,8 @@
       <code>_n</code> at the end makes the whole chunk last n beats: <code>E0_2</code>, <code>A1_0.5</code>, <code>A1.A1_2</code> (two notes, 1 beat each)<br>
       <code>&gt;</code> makes the first note long and the second short: <code>A0&gt;A1</code> (<code>&lt;</code> is the other way round)<br>
       <code>'</code> after a finger means low finger, moved back half a step: <code>A2'</code> (2nd finger touching the 1st)<br>
-      <code>z</code> is silence: <code>z</code>, <code>z_2</code> &nbsp;·&nbsp; <code>|</code> bar lines are optional &nbsp;·&nbsp; <code>|: … :|</code> plays that part twice
+      <code>z</code> is silence: <code>z</code>, <code>z_2</code> &nbsp;·&nbsp; <code>|</code> bar lines are optional &nbsp;·&nbsp; <code>|: … :|</code> plays that part twice, <code>|:: … ::|</code> three times<br>
+      <code>── Verse ──</code> section lines and <code>[lyric]</code> lines are fine in here too: they're shown in Tab Pad, and skipped when playing
     </div>
   </div>
 
@@ -408,6 +409,7 @@
   </div>
 </div>
 
+<script src="parser.js"></script>
 <script src="tunes.js"></script>
 <script>
 (() => {
@@ -597,7 +599,7 @@
       S.lineOff = (S.customLineOff || []).slice();
     } else {
       const t = TUNES.find(x => x.id === id);
-      S.sequence = t.seq;
+      S.sequence = t.text;
       S.lineOff = [];   // a freshly loaded tune plays every line
       setBeats(t.beats);
     }
@@ -609,80 +611,11 @@
     save();
   }
 
-  // ---------- Sequence parser (fiddle tab) ----------
-  const RATIOS = { '>': 0.75, '>>': 0.875, '<': 0.25, '<<': 0.125 };
-  let seq = { events: [], length: 0 };
-
-  // One space-separated chunk -> list of { label, dur } (dur in beats).
-  // The chunk lasts 1 beat, or n beats if it ends in _n; its notes share that time equally.
-  function parseGroup(g) {
-    const lenMatch = g.match(/^(.*?)_(\d+(?:\.\d+)?)(?:\/(\d+))?$/);
-    let body = g, length = 1;
-    if (lenMatch) {
-      body = lenMatch[1];
-      length = parseFloat(lenMatch[2]);
-      if (lenMatch[3]) length /= parseInt(lenMatch[3], 10);
-      if (!(length > 0)) return null;
-    }
-    if (!body || body.includes('_')) return null;   // _n only allowed once, at the end
-
-    // A note is string + finger, optionally followed by ' for a low finger (e.g. A2')
-    // '.' separates notes, '-' slurs them (one bow); both only matter to the player, not the timing
-    const re = /([GDAE][1-4]'|[GDAE][0-4]|z)|(>>|<<|>|<)|([.\-])/giy;
-    const notes = [], marks = {};
-    re.lastIndex = 0;
-    while (re.lastIndex < body.length) {
-      const m = re.exec(body);
-      if (!m) return null;
-      if (m[2]) {
-        if (!notes.length) return null;
-        marks[notes.length - 1] = m[2];
-        continue;
-      }
-      if (m[3]) {
-        if (!notes.length) return null;   // a separator needs a note before it
-        continue;
-      }
-      notes.push({ label: m[1].length === 1 ? 'z' : m[1].toUpperCase() });
-    }
-    if (!notes.length) return null;
-    const k = notes.length;
-    const d = notes.map(() => length / k);
-    for (const key of Object.keys(marks)) {
-      const j = Number(key);
-      if (j >= k - 1) return null; // ">" with nothing after it
-      const total = d[j] + d[j + 1];
-      d[j] = total * RATIOS[marks[key]];
-      d[j + 1] = total - d[j];
-    }
-    return notes.map((x, j) => ({ label: x.label, dur: d[j] }));
-  }
-
+  // ---------- Sequence parser: the shared parser.js ----------
+  // Sections and [lyric] lines are part of a tune's text but don't play; repeats are unpacked.
+  let seq = { events: [], length: 0, bad: [], errors: [] };
   function parseSequence(text) {
-    const spaced = text.replace(/(:\||\|:|::|\|\||\|)/g, ' $1 ');
-    const tokens = spaced.split(/\s+/).filter(Boolean);
-    const groups = [], bad = [];
-    let repStart = 0;
-    for (const t of tokens) {
-      if (t === '|' || t === '||') continue;
-      if (t === '|:') { repStart = groups.length; continue; }
-      if (t === ':|' || t === '::') {
-        groups.push(...groups.slice(repStart));
-        repStart = groups.length;
-        continue;
-      }
-      const g = parseGroup(t);
-      if (g) groups.push(g); else bad.push(t);
-    }
-    const events = [];
-    let time = 0;
-    for (const g of groups) {
-      for (const nt of g) {
-        if (nt.label !== 'z') events.push({ label: nt.label, start: time, dur: nt.dur });
-        time += nt.dur;
-      }
-    }
-    return { events, length: time, bad };
+    return window.FiddleTab ? window.FiddleTab.timeline(text) : { events: [], length: 0, bad: ['parser.js is missing'], errors: [] };
   }
 
   // ---------- Line gutter (numbers + tick boxes) ----------
@@ -765,6 +698,8 @@
       const linesNote = enabled.length < lines.length ? ` · playing ${enabled.length} of ${lines.length} lines` : '';
       status.textContent = `${seq.events.length} notes, ${fmt(seq.length)} beats` +
         ` = ${fmt(seq.length / S.beats)} bars of ${S.beats}` + linesNote;
+      const warn = (seq.errors || []).filter(e => !/^"/.test(e.message));
+      if (warn.length) status.textContent += ` · ${warn.length} warning${warn.length > 1 ? 's' : ''}: line ${warn[0].line}${warn[0].bar ? ' bar ' + warn[0].bar : ''}, ${warn[0].message}`;
     }
   }
 
@@ -1307,6 +1242,10 @@
   // metronome.html#ode opens that tune straight away
   const fromHash = decodeURIComponent(location.hash.slice(1));
   if (fromHash && TUNES.some(t => t.id === fromHash)) loadTune(fromHash);
+  window.addEventListener('hashchange', () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (TUNES.some(t => t.id === id)) loadTune(id);
+  });
   requestAnimationFrame(frame);
 })();
 </script>

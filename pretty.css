@@ -1,0 +1,26 @@
+/* pretty.css — look of the formatted sheet drawn by pretty.js (sizes in em: follows the page's font size).
+   Uses the page's --ink, --soft, --line and --accent colours. */
+.ft-sec{display:flex;align-items:center;gap:.6em;margin:1.2em 0 .5em;font:700 1em/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--accent)}
+.ft-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.ft-sec:first-child{margin-top:.1em}
+.ft-sys{margin:0 0 1em;overflow-x:auto}
+.ft-row{display:flex;align-items:stretch;width:max-content;padding-bottom:.15em;line-height:1.5}
+.ft-col{flex:none;display:flex;flex-direction:column;padding-right:1.1ch}
+.ft-chunk{font:600 1em/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.ft-lyr{font:500 1em/1.5 "Instrument Sans",system-ui,sans-serif;white-space:nowrap}
+.ft-mark{flex:none;display:flex;align-items:flex-start;margin-right:1.1ch;padding-left:.35ch;border-left:2px solid var(--line);font:700 1em/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--accent)}
+.ft-mark.ft-close{border-left:0;border-right:2px solid var(--line);padding:0 .35ch 0 0;margin-left:-.5ch}
+.ft-n.ft-G{color:light-dark(#7b3fc4,#c9a2ff)}
+.ft-n.ft-D{color:light-dark(#1f7a45,#6ee39c)}
+.ft-n.ft-A{color:light-dark(#1d62b8,#7cc0ff)}
+.ft-n.ft-E{color:light-dark(#a35b00,#ffc861)}
+.ft-low{color:var(--accent);font-weight:800}
+.ft-op,.ft-slur{color:var(--accent)}
+.ft-rest,.ft-dot,.ft-len,.ft-x{color:var(--soft)}
+.ft-bad{text-decoration:wavy underline light-dark(#c4351f,#ff7a63)}
+.ft-ignored{opacity:.35}
+.ft-mismatch{color:light-dark(#c4351f,#ff7a63)}
+.ft-warn{margin:.25em 0;font:600 .7em/1.4 "Instrument Sans",system-ui,sans-serif;color:light-dark(#c4351f,#ff7a63)}
+.ft-note{margin:.2em 0;font:500 .7em/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--soft)}
+.ft-text{font:1em/1.5 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre;width:max-content;max-width:none}
+.ft-empty{color:var(--soft)}
