@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Pad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, practical — a music stand, not a website
+   IDEA: a sheet of tab on a stand you read from across the room
+   PICTURE: the text itself, as large as it can be
+   COLOUR and TYPE: warm paper / ink, one amber accent; JetBrains Mono for columns that line up
+   LAYOUT: slim toolbar on top, editor fills the rest of the screen */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--paper:light-dark(#fffdf8,#1f1b15);--ink:light-dark(#22201c,#ece6da);--soft:light-dark(#8a8274,#8f8778);--line:light-dark(#e2dacb,#332d24);--accent:light-dark(#b8571b,#f0a050)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px max(2vw,12px);border-bottom:1px solid var(--line);background:var(--bg)}
+.bar h1{font-size:17px;font-weight:600;margin:0 6px 0 0;letter-spacing:.01em}
+.grp{display:flex;align-items:center;gap:6px}
+.bar button{font:600 16px "Instrument Sans",system-ui,sans-serif;min-width:44px;height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.bar button:hover{border-color:var(--accent)}
+.bar button:focus-visible,input[type=range]:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar button.primary{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#1b130a)}
+input[type=range]{width:min(220px,34vw);accent-color:var(--accent);height:44px}
+.size{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14px;min-width:3.5em}
+.spacer{flex:1}
+.home{color:var(--soft);text-decoration:none;font-size:15px}
+.home:hover{color:var(--accent)}
+select{font:600 16px "Instrument Sans",system-ui,sans-serif;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);max-width:100%}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<div class="bar" role="toolbar" aria-label="Text controls">
+  <a href="index.html" class="home">← Tunes</a>
+  <h1>Tab Pad</h1>
+  <select id="tune" aria-label="Load a tune"><option value="">Load a tune…</option></select>
+  <div class="grp">
+    <button id="smaller" aria-label="Smaller text">A−</button>
+    <input id="size" type="range" min="12" max="96" step="1" aria-label="Text size">
+    <button id="bigger" aria-label="Bigger text">A+</button>
+    <span class="size" id="sizeVal"></span>
+  </div>
+  <button id="fit" class="primary">Fit width</button>
+  <span class="spacer"></span>
+  <div class="grp">
+    <button id="numbers" aria-pressed="true">Line numbers</button>
+    <button id="clear">Clear</button>
+  </div>
+</div>
+
+<style>
+.page{flex:1;display:flex;margin:clamp(8px,1.5vw,18px);background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gutter{flex:none;overflow:hidden;background:light-dark(#f3ecdf,#1a1712);border-right:1px solid var(--line);color:var(--soft);text-align:right;user-select:none}
+.gutter.off{display:none}
+#nums{padding:.6em .6em .6em .8em;white-space:pre}
+textarea{flex:1;border:0;resize:none;background:transparent;color:var(--ink);padding:.6em .9em;white-space:pre;overflow:auto;tab-size:4;caret-color:var(--accent)}
+textarea:focus{outline:none}
+textarea::placeholder{color:var(--soft)}
+#nums,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;line-height:1.5}
+.confirm{display:none;align-items:center;gap:10px;font-size:15px}
+.confirm.show{display:flex}
+</style>
+<div class="page">
+  <div class="gutter" id="gutter"><div id="nums">1</div></div>
+  <textarea id="pad" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"
+    placeholder="Paste your sequence here…"></textarea>
+</div>
+
+<script src="tunes.js"></script>
+<script>
+{
+  const pad = document.getElementById('pad');
+  const nums = document.getElementById('nums');
+  const gutter = document.getElementById('gutter');
+  const range = document.getElementById('size');
+  const sizeVal = document.getElementById('sizeVal');
+  const MIN = 12, MAX = 96;
+  let size = Math.round(Math.min(32, Math.max(20, window.innerWidth / 40)));
+
+  function applySize(px) {
+    size = Math.min(MAX, Math.max(MIN, Math.round(px)));
+    pad.style.fontSize = size + 'px';
+    nums.style.fontSize = size + 'px';
+    range.value = size;
+    sizeVal.textContent = size + ' px';
+  }
+
+  function renderNumbers() {
+    const n = pad.value.split('\n').length;
+    let s = '';
+    for (let i = 1; i <= n; i++) s += i + (i < n ? '\n' : '');
+    nums.textContent = s;
+    syncScroll();
+  }
+
+  function syncScroll() {
+    nums.style.transform = 'translateY(' + (-pad.scrollTop) + 'px)';
+  }
+
+  // Largest size at which the longest line fits the editor's width
+  const measure = document.createElement('canvas').getContext('2d');
+  function fitWidth() {
+    const lines = pad.value.split('\n');
+    const longest = lines.reduce((a, b) => (b.length > a.length ? b : a), '');
+    if (!longest.trim()) return;
+    const cs = getComputedStyle(pad);
+    const avail = pad.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    measure.font = '100px ' + cs.fontFamily;
+    const widthAt100 = measure.measureText(longest).width;
+    if (widthAt100 > 0) applySize(Math.floor(100 * avail / widthAt100));
+  }
+
+  range.addEventListener('input', () => applySize(+range.value));
+  document.getElementById('smaller').addEventListener('click', () => applySize(size - 2));
+  document.getElementById('bigger').addEventListener('click', () => applySize(size + 2));
+  document.getElementById('fit').addEventListener('click', fitWidth);
+
+  const numBtn = document.getElementById('numbers');
+  numBtn.addEventListener('click', () => {
+    const on = numBtn.getAttribute('aria-pressed') !== 'true';
+    numBtn.setAttribute('aria-pressed', on);
+    gutter.classList.toggle('off', !on);
+  });
+
+  // Clear asks once with a second tap (the page can't show a confirm dialog)
+  const clearBtn = document.getElementById('clear');
+  let armed = null;
+  clearBtn.addEventListener('click', () => {
+    if (armed) {
+      clearTimeout(armed); armed = null;
+      clearBtn.textContent = 'Clear';
+      pad.value = ''; renderNumbers(); pad.focus();
+    } else {
+      clearBtn.textContent = 'Tap again to clear';
+      armed = setTimeout(() => { armed = null; clearBtn.textContent = 'Clear'; }, 3000);
+    }
+  });
+
+  pad.addEventListener('input', renderNumbers);
+  pad.addEventListener('scroll', syncScroll);
+  // After a paste, fit the new text to the screen automatically
+  pad.addEventListener('paste', () => setTimeout(() => { renderNumbers(); fitWidth(); }, 0));
+  window.addEventListener('resize', syncScroll);
+
+  const TUNES = Array.isArray(window.TUNES) ? window.TUNES : [];
+  const sel = document.getElementById('tune');
+  for (const t of TUNES) {
+    const o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = t.name;
+    sel.appendChild(o);
+  }
+  function loadTune(id) {
+    const t = TUNES.find(x => x.id === id);
+    if (!t) return;
+    pad.value = (t.sheet || t.seq).replace(/^\n+|\n+$/g, '');
+    sel.value = id;
+    pad.scrollTop = 0; pad.scrollLeft = 0;
+    renderNumbers();
+    fitWidth();
+  }
+  sel.addEventListener('change', () => { if (sel.value) { loadTune(sel.value); history.replaceState(null, '', '#' + sel.value); } });
+
+  applySize(size);
+  renderNumbers();
+  // tabpad.html#leaveherjohnny opens that tune straight away
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  if (fromHash) loadTune(fromHash);
+  // re-fit once the monospace font has arrived, so the measurement is right
+  if (document.fonts) document.fonts.ready.then(() => { if (sel.value) fitWidth(); });
+}
+</script>
+</body>
+</html>
