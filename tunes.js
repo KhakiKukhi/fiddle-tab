@@ -185,4 +185,33 @@ A1 A0.D3 A0 E1 | E2' E0 E0 E1.E2' | E3>E2'_2 E1 E0 | A3 A1 A1 E1.E2' | E3>E2'_2 
 A3.E0 E1.E0 A3.E0 E1.E0 | A3 A1 A1 A0 | A3.E0 E1.E0 A3.E0 E1.E0 | A3_4 |
 `,
   },
+  {
+    id: "lotm",
+    name: "LotM",
+    origin: "From a score · 6/8",
+    beats: 6, bpm: 150, strings: "G, D, A & E strings",
+    notes: "6/8 counted in eighths: each eighth is one beat, so _3 is half a bar (the score's dotted crotchet = 50 becomes 150). E2' is G natural; G3\" is C# (high 3). Lines 9 and 10 drop an octave onto the G and D strings. One slur, line 15.",
+    text: `
+A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_2 A1 D3_2 D1 |
+G2_2 D2 D2_3 | D0_2 G3" G2_3 | G2_2 G3" D0_2 D1 | D0_2 G3" G3"_3 |
+G2_2 D2 D2_2 D2 | D3_2 D1 D2_3 | G2 G3" D0 D0 G3" G1 | G2_3 D1_3 |
+A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'-E1_2 E0 A3_2 E0 | A2_2 A1 A2_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_2 A1 A1_2 A1 |
+A1 A2 E0 E3_2 E2' | E1_2 E0 A3_2 A3 | A1 A2 A3 E0_2 A2 | A3_2 A3 A3_2 A3 |
+A3 E0 E1 E3_2 E2' | E1_6 | z_6 |
+`,
+  },
 ];
