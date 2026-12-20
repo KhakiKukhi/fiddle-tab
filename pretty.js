@@ -21,13 +21,13 @@
   function chunkNode(chunk) {
     const box = el('span', 'ft-chunk' + (chunk.ok ? '' : ' ft-bad'));
     if (!chunk.ok) box.title = chunk.error;
-    const re = /([GDAE])([0-4])(')?|(z)|(>>|<<|>|<)|(\.)|(-)|(_[\d.\/]+)|([\s\S])/gi;
+    const re = /([GDAE])([0-4])(['"])?|(z)|(>>|<<|>|<)|(\.)|(-)|(_[\d.\/]+)|([\s\S])/gi;
     let m;
     while ((m = re.exec(chunk.text))) {
       if (m[1]) {
         const n = el('span', 'ft-n ft-' + m[1].toUpperCase(), m[1].toUpperCase() + m[2]);
         box.append(n);
-        if (m[3]) box.append(el('span', 'ft-low', "'"));
+        if (m[3]) box.append(el('span', m[3] === '"' ? 'ft-high' : 'ft-low', m[3]));
       } else if (m[4]) box.append(el('span', 'ft-rest', 'z'));
       else if (m[5]) box.append(el('span', 'ft-op', m[5]));
       else if (m[6]) box.append(el('span', 'ft-dot', '.'));

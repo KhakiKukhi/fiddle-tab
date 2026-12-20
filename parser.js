@@ -9,6 +9,7 @@
  *   A2      string + finger (0 = open string)          A2'   low finger   A2"  high finger
  *   A1 A2   space = next beat (a "chunk" is one beat)  A1.A2 two notes in a beat, separate bows
  *   A1-A2   two notes in a beat, slurred               E0_2  the whole chunk lasts 2 beats
+ *   A1- A2  a - at the very end of a chunk slurs into the next beat (A1_2- A2: _n first, then -)
  *   A0>A1   long-short (3/4 + 1/4), < short-long       z     silence
  *   |       bar line            |: ... :|  play twice   |:: ... ::|  play three times (one more per colon)
  *   ── Name ──                  section heading
@@ -44,8 +45,11 @@
 
   function parseChunk(text) {
     const fail = msg => ({ ok: false, text, error: msg, notes: [], beats: 0, rest: false });
-    let body = text, beats = 1;
-    const lm = text.match(/^(.*?)_(\d+(?:\.\d+)?)(?:\/(\d+))?$/);
+    // a - at the very end (after any _n) slurs into the first note of the next chunk
+    const slurOut = /-$/.test(text);
+    const sized = slurOut ? text.slice(0, -1) : text;
+    let body = sized, beats = 1;
+    const lm = sized.match(/^(.*?)_(\d+(?:\.\d+)?)(?:\/(\d+))?$/);
     if (lm) {
       body = lm[1];
       beats = parseFloat(lm[2]);
@@ -81,6 +85,14 @@
       }
     }
     if (!notes.length) return fail('no notes');
+    if (/[.\-]$/.test(body)) {
+      const j = body.slice(-1);
+      return fail(j === '-' && lm ? '- goes at the very end, after _n (like A1_2-)' : `${j} needs a note after it`);
+    }
+    if (slurOut) {
+      if (notes[notes.length - 1].rest) return fail('a rest can\'t be slurred');
+      notes[notes.length - 1].slurNext = true;
+    }
     const k = notes.length;
     const d = notes.map(() => beats / k);
     for (const key of Object.keys(marks)) {
@@ -91,7 +103,7 @@
       d[j + 1] = total - d[j];
     }
     notes.forEach((n, i) => { n.dur = d[i]; });
-    return { ok: true, text, notes, beats, rest: notes.every(n => n.rest) };
+    return { ok: true, text, notes, beats, rest: notes.every(n => n.rest), slurOut };
   }
 
   /* ---------- what kind of line is this? ---------- */
@@ -225,6 +237,17 @@
         if (!c.ok) errors.push({ line: sys.line + 1, bar: b + 1, message: `"${c.text}": ${c.error}` });
       }));
     }
+
+    // a slur out of a chunk (A1- A2) needs a note to land on: not a rest, not the end
+    const flat = [];
+    for (const sys of systems) sys.seq.bars.forEach((bar, b) => bar.forEach(ix => flat.push({ sys, b, c: sys.seq.chunks[ix] })));
+    flat.forEach((f, i) => {
+      if (!f.c.ok || !f.c.slurOut) return;
+      const next = flat[i + 1];
+      const msg = !next ? 'nothing after it to slur into'
+        : (next.c.ok && next.c.notes[0].rest) ? 'slurs into a rest' : null;
+      if (msg) errors.push({ line: f.sys.line + 1, bar: f.b + 1, message: `"${f.c.text}": ${msg}` });
+    });
 
     // repeats: how many times each tab line is played
     let regionStart = 0; // index into systems

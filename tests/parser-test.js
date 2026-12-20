@@ -32,6 +32,18 @@ test('long-short inside a sized chunk', () => assert.strictEqual(durs('D3>A0_2')
 test('short-long', () => assert.strictEqual(durs("A0<A2'_2"), "A0=0.5 A2'=1.5"));
 test('triplet', () => assert.strictEqual(durs('A3.E0.E1'), 'A3=0.333 E0=0.333 E1=0.333'));
 test('low finger', () => assert.strictEqual(FT.parseChunk("E2'").notes[0].low, true));
+test('slur into the next beat', () => {
+  assert.strictEqual(durs('A1_2-'), 'A1=2');
+  assert.strictEqual(FT.parseChunk('A1_2-').notes[0].slurNext, true);
+  assert.strictEqual(FT.parseChunk('A1.A2-').notes[1].slurNext, true);
+  assert.strictEqual(FT.parseChunk('A1-_2').ok, false);  // - goes after _n
+  assert.strictEqual(FT.parseChunk('A1.').ok, false);    // . needs a note after it
+  assert.strictEqual(FT.parseChunk('z-').ok, false);     // rests can't be slurred
+  assert.deepStrictEqual(FT.parseDocument('D1_2- D0 | A1- |\nA2 |').errors, []); // across bars and lines
+  assert.strictEqual(FT.parseDocument('A1- z |').errors.length, 1);
+  assert.strictEqual(FT.parseDocument('A1 A2- |').errors.length, 1);
+  assert.strictEqual(FT.timeline('A1_2- A2 |').length, 3);
+});
 test('high finger', () => {
   const n = FT.parseChunk('G3"_2').notes[0];
   assert.strictEqual(n.high, true); assert.strictEqual(n.low, false); assert.strictEqual(n.dur, 2);

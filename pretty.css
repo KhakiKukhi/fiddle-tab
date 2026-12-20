@@ -14,7 +14,7 @@
 .ft-n.ft-D{color:light-dark(#1f7a45,#6ee39c)}
 .ft-n.ft-A{color:light-dark(#1d62b8,#7cc0ff)}
 .ft-n.ft-E{color:light-dark(#a35b00,#ffc861)}
-.ft-low{color:var(--accent);font-weight:800}
+.ft-low,.ft-high{color:var(--accent);font-weight:800}
 .ft-op,.ft-slur{color:var(--accent)}
 .ft-rest,.ft-dot,.ft-len,.ft-x{color:var(--soft)}
 .ft-bad{text-decoration:wavy underline light-dark(#c4351f,#ff7a63)}

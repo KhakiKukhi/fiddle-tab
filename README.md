@@ -47,6 +47,7 @@ Keep the backticks around the text, and don't use backticks inside it. Section l
 | `A1 A2 E0` | each space-separated chunk is one beat |
 | `A1.A2` | two notes sharing a beat, separate bows |
 | `A1-A2` | two notes sharing a beat, slurred in one bow |
+| `A1- A2` | a `-` at the very end of a chunk slurs into the next beat; with a length, `_n` first: `D1_2- D0` |
 | `E0_2` | the whole chunk lasts 2 beats (`A1.A1_2` = two notes of 1 beat) |
 | `A0>A1` | long-short (¾ + ¼); `<` is short-long |
 | `z` | silence (`z_2` = two beats) |
