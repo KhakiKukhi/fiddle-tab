@@ -32,6 +32,12 @@ test('long-short inside a sized chunk', () => assert.strictEqual(durs('D3>A0_2')
 test('short-long', () => assert.strictEqual(durs("A0<A2'_2"), "A0=0.5 A2'=1.5"));
 test('triplet', () => assert.strictEqual(durs('A3.E0.E1'), 'A3=0.333 E0=0.333 E1=0.333'));
 test('low finger', () => assert.strictEqual(FT.parseChunk("E2'").notes[0].low, true));
+test('high finger', () => {
+  const n = FT.parseChunk('G3"_2').notes[0];
+  assert.strictEqual(n.high, true); assert.strictEqual(n.low, false); assert.strictEqual(n.dur, 2);
+  assert.strictEqual(FT.parseChunk('G0"').ok, false); // open strings can't be raised
+  assert.strictEqual(FT.classifyLine('G2_2 G3" D0_2 D1 |').type, 'sequence');
+});
 test('rests', () => { assert.strictEqual(durs('z_3'), 'z=3'); assert.strictEqual(FT.parseChunk('z').rest, true); });
 test('bad chunks are refused', () => {
   for (const bad of ["A0'", "z'", 'A1_2A1', '.A1', 'A1>', 'Q5', '_2']) assert.strictEqual(FT.parseChunk(bad).ok, false, bad);

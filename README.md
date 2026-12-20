@@ -43,6 +43,7 @@ Keep the backticks around the text, and don't use backticks inside it. Section l
 |---|---|
 | `A2` | A string, 2nd finger (`0` = open string) |
 | `A2'` | low finger: moved back half a step |
+| `G3"` | high finger: moved up half a step (e.g. C# on the G string) |
 | `A1 A2 E0` | each space-separated chunk is one beat |
 | `A1.A2` | two notes sharing a beat, separate bows |
 | `A1-A2` | two notes sharing a beat, slurred in one bow |

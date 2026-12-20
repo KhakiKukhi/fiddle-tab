@@ -6,7 +6,7 @@
  * It also works in node (require('./parser.js')), which is how tests/parser-test.js runs.
  *
  * Notation summary
- *   A2      string + finger (0 = open string)          A2'   low finger
+ *   A2      string + finger (0 = open string)          A2'   low finger   A2"  high finger
  *   A1 A2   space = next beat (a "chunk" is one beat)  A1.A2 two notes in a beat, separate bows
  *   A1-A2   two notes in a beat, slurred               E0_2  the whole chunk lasts 2 beats
  *   A0>A1   long-short (3/4 + 1/4), < short-long       z     silence
@@ -22,7 +22,7 @@
   const RATIOS = { '>': 0.75, '>>': 0.875, '<': 0.25, '<<': 0.125 };
   const SECTION_RE = /^\s*(─{2,}|-{2,}|={2,})\s*(.*?)\s*(─{2,}|-{2,}|={2,})\s*$/;
   // Loose shape of a chunk, used to recognise a tab line even when one chunk has a typo
-  const CHUNK_SHAPE = /^(?:[GDAE][0-4]|z)[GDAEz0-4'.\-<>_\/\d]*$/i;
+  const CHUNK_SHAPE = /^(?:[GDAE][0-4]|z)[GDAEz0-4'".\-<>_\/\d]*$/i;
 
   /* ---------- bar markers ---------- */
 
@@ -55,7 +55,7 @@
     if (!body) return fail('no notes before _');
     if (body.includes('_')) return fail('_n is only allowed once, at the end');
 
-    const re = /([GDAE][1-4]'|[GDAE][0-4]|z)|(>>|<<|>|<)|([.\-])/giy;
+    const re = /([GDAE][1-4]['"]|[GDAE][0-4]|z)|(>>|<<|>|<)|([.\-])/giy;
     const notes = [], marks = {};
     re.lastIndex = 0;
     while (re.lastIndex < body.length) {
@@ -77,7 +77,7 @@
         notes.push({ label: 'z', rest: true, slurNext: false });
       } else {
         const label = raw[0].toUpperCase() + raw.slice(1);
-        notes.push({ label, string: label[0], finger: +label[1], low: label.endsWith("'"), rest: false, slurNext: false });
+        notes.push({ label, string: label[0], finger: +label[1], low: label.endsWith("'"), high: label.endsWith('"'), rest: false, slurNext: false });
       }
     }
     if (!notes.length) return fail('no notes');
