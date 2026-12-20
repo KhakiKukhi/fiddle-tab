@@ -44,6 +44,10 @@ test('slur into the next beat', () => {
   assert.strictEqual(FT.parseDocument('A1 A2- |').errors.length, 1);
   assert.strictEqual(FT.timeline('A1_2- A2 |').length, 3);
 });
+test('joins can\'t clash or double up as --', () => {
+  for (const c of ['A1--A2', 'A1--', 'A1_2--', 'A1.-A2', 'A1-.A2', 'A1.>-A2']) assert.strictEqual(FT.parseChunk(c).ok, false, c);
+  for (const c of ['A1.>A2', 'A1->A2', 'A0-<<A3_3']) assert.strictEqual(FT.parseChunk(c).ok, true, c);
+});
 test('high finger', () => {
   const n = FT.parseChunk('G3"_2').notes[0];
   assert.strictEqual(n.high, true); assert.strictEqual(n.low, false); assert.strictEqual(n.dur, 2);

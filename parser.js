@@ -46,6 +46,7 @@
   function parseChunk(text) {
     const fail = msg => ({ ok: false, text, error: msg, notes: [], beats: 0, rest: false });
     // a - at the very end (after any _n) slurs into the first note of the next chunk
+    if (/--/.test(text)) return fail('-- isn\'t used: to slur into a note in its own beat, end the chunk with - and put a space (A1- A2)');
     const slurOut = /-$/.test(text);
     const sized = slurOut ? text.slice(0, -1) : text;
     let body = sized, beats = 1;
@@ -61,6 +62,7 @@
 
     const re = /([GDAE][1-4]['"]|[GDAE][0-4]|z)|(>>|<<|>|<)|([.\-])/giy;
     const notes = [], marks = {};
+    let join = null; // the . or - already written since the last note
     re.lastIndex = 0;
     while (re.lastIndex < body.length) {
       const at = re.lastIndex;
@@ -73,9 +75,12 @@
       }
       if (m[3]) {
         if (!notes.length) return fail(`${m[3]} needs a note before it`);
+        if (join && join !== m[3]) return fail('. and - can\'t join the same two notes: . is separate bows, - is one bow');
+        join = m[3];
         notes[notes.length - 1].slurNext = m[3] === '-';
         continue;
       }
+      join = null;
       const raw = m[1];
       if (raw.toLowerCase() === 'z') {
         notes.push({ label: 'z', rest: true, slurNext: false });
