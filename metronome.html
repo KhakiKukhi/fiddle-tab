@@ -700,8 +700,11 @@
       const linesNote = enabled.length < lines.length ? ` · playing ${enabled.length} of ${lines.length} lines` : '';
       status.textContent = `${seq.events.length} notes, ${fmt(seq.length)} beats` +
         ` = ${fmt(seq.length / S.beats)} bars of ${S.beats}` + linesNote;
-      const warn = (seq.errors || []).filter(e => !/^"/.test(e.message));
-      if (warn.length) status.textContent += ` · ${warn.length} warning${warn.length > 1 ? 's' : ''}: line ${warn[0].line}${warn[0].bar ? ' bar ' + warn[0].bar : ''}, ${warn[0].message}`;
+      const where = e => `line ${e.line}${e.bar ? ' bar ' + e.bar : ''}, ${e.message}`;
+      const errs = (seq.errors || []).filter(e => e.kind !== 'chunk'); // unreadable chunks are listed above
+      const tidy = seq.warnings || [];
+      if (errs.length) status.textContent += ` · ${errs.length} problem${errs.length > 1 ? 's' : ''}: ${where(errs[0])}`;
+      if (tidy.length) status.textContent += ` · ${tidy.length} note${tidy.length > 1 ? 's' : ''}: ${where(tidy[0])}`;
     }
   }
 

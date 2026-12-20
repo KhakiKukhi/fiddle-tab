@@ -63,6 +63,7 @@
     const re = /([GDAE][1-4]['"]|[GDAE][0-4]|z)|(>>|<<|>|<)|([.\-])/giy;
     const notes = [], marks = {};
     let join = null; // the . or - already written since the last note
+    const warnings = [];
     re.lastIndex = 0;
     while (re.lastIndex < body.length) {
       const at = re.lastIndex;
@@ -76,6 +77,7 @@
       if (m[3]) {
         if (!notes.length) return fail(`${m[3]} needs a note before it`);
         if (join && join !== m[3]) return fail('. and - can\'t join the same two notes: . is separate bows, - is one bow');
+        if (join === '.' && !warnings.length) warnings.push('.. is doubled: one . is enough');
         join = m[3];
         notes[notes.length - 1].slurNext = m[3] === '-';
         continue;
@@ -108,7 +110,7 @@
       d[j + 1] = total - d[j];
     }
     notes.forEach((n, i) => { n.dur = d[i]; });
-    return { ok: true, text, notes, beats, rest: notes.every(n => n.rest), slurOut };
+    return { ok: true, text, notes, beats, rest: notes.every(n => n.rest), slurOut, warnings };
   }
 
   /* ---------- what kind of line is this? ---------- */
@@ -207,7 +209,8 @@
   function parseDocument(text) {
     const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
     const items = [];
-    const errors = []; // {line (1-based), bar (1-based or null), message}
+    const errors = [];   // {line (1-based), bar (1-based or null), message, kind?}: things that are wrong
+    const warnings = []; // same shape: harmless, but worth tidying
     let current = null;
 
     lines.forEach((raw, i) => {
@@ -215,7 +218,7 @@
       if (cls.type === 'blank') { current = null; return; }
       if (cls.type === 'section') { current = null; items.push({ type: 'section', title: cls.title, line: i }); return; }
       if (cls.type === 'sequence') {
-        current = { type: 'system', line: i, seq: parseSequenceLine(raw, i), lyrics: [], passes: 1 };
+        current = { type: 'system', line: i, seq: parseSequenceLine(raw, i), lyrics: [], passes: 1, notices: [] };
         items.push(current);
         return;
       }
@@ -239,7 +242,11 @@
     for (const sys of systems) {
       sys.seq.bars.forEach((bar, b) => bar.forEach(ix => {
         const c = sys.seq.chunks[ix];
-        if (!c.ok) errors.push({ line: sys.line + 1, bar: b + 1, message: `"${c.text}": ${c.error}` });
+        if (!c.ok) errors.push({ line: sys.line + 1, bar: b + 1, message: `"${c.text}": ${c.error}`, kind: 'chunk' });
+        else for (const w of c.warnings) {
+          warnings.push({ line: sys.line + 1, bar: b + 1, message: `"${c.text}": ${w}` });
+          sys.notices.push({ level: 'warning', bar: b + 1, message: `"${c.text}" ${w}` });
+        }
       }));
     }
 
@@ -251,7 +258,10 @@
       const next = flat[i + 1];
       const msg = !next ? 'nothing after it to slur into'
         : (next.c.ok && next.c.notes[0].rest) ? 'slurs into a rest' : null;
-      if (msg) errors.push({ line: f.sys.line + 1, bar: f.b + 1, message: `"${f.c.text}": ${msg}` });
+      if (msg) {
+        errors.push({ line: f.sys.line + 1, bar: f.b + 1, message: `"${f.c.text}": ${msg}` });
+        f.sys.notices.push({ level: 'error', bar: f.b + 1, message: `"${f.c.text}" ${msg}` });
+      }
     });
 
     // repeats: how many times each tab line is played
@@ -287,7 +297,7 @@
       });
     }
 
-    return { items, systems, errors };
+    return { items, systems, errors, warnings };
   }
 
   // Which lyric line is sung on pass k (0-based) of a tab line: round-robin over the first n
@@ -324,7 +334,7 @@
         t += n.dur;
       }
     }
-    return { events, length: t, bad, errors: doc.errors };
+    return { events, length: t, bad, errors: doc.errors, warnings: doc.warnings };
   }
 
   const api = { parseChunk, classifyLine, tokenize, barMarker, parseDocument, lyricsForPass, timeline };

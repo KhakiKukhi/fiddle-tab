@@ -21,6 +21,7 @@
   function chunkNode(chunk) {
     const box = el('span', 'ft-chunk' + (chunk.ok ? '' : ' ft-bad'));
     if (!chunk.ok) box.title = chunk.error;
+    else if (chunk.warnings && chunk.warnings.length) { box.classList.add('ft-iffy'); box.title = chunk.warnings.join('; '); }
     const re = /([GDAE])([0-4])(['"])?|(z)|(>>|<<|>|<)|(\.)|(-)|(_[\d.\/]+)|([\s\S])/gi;
     let m;
     while ((m = re.exec(chunk.text))) {
@@ -86,6 +87,11 @@
         const c = item.seq.chunks[ix];
         if (!c.ok) sys.append(el('div', 'ft-warn', '⚠ bar ' + (b + 1) + ': "' + c.text + '" ' + c.error));
       }));
+      // slurs that can't land (errors) and harmless tidy-ups (warnings)
+      for (const n of item.notices || []) {
+        sys.append(el('div', n.level === 'error' ? 'ft-warn' : 'ft-caution',
+          (n.level === 'error' ? '⚠ ' : 'ⓘ ') + 'bar ' + n.bar + ': ' + n.message));
+      }
       // lyric lines that couldn't be lined up, and warnings
       for (const l of item.lyrics) {
         if (l.unbracketed) sys.append(el('div', 'ft-text ft-mismatch', l.raw));

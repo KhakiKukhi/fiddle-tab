@@ -48,6 +48,15 @@ test('joins can\'t clash or double up as --', () => {
   for (const c of ['A1--A2', 'A1--', 'A1_2--', 'A1.-A2', 'A1-.A2', 'A1.>-A2']) assert.strictEqual(FT.parseChunk(c).ok, false, c);
   for (const c of ['A1.>A2', 'A1->A2', 'A0-<<A3_3']) assert.strictEqual(FT.parseChunk(c).ok, true, c);
 });
+test('a doubled dot is a warning, not an error', () => {
+  const c = FT.parseChunk('A1..A2');
+  assert.strictEqual(c.ok, true); assert.strictEqual(c.warnings.length, 1);
+  assert.strictEqual(durs('A1..A2'), 'A1=0.5 A2=0.5');
+  const d = FT.parseDocument('A0 A1..A2 |');
+  assert.strictEqual(d.errors.length, 0); assert.strictEqual(d.warnings.length, 1);
+  assert.strictEqual(d.systems[0].notices[0].level, 'warning');
+  assert.strictEqual(FT.parseDocument('A1- z |').systems[0].notices[0].level, 'error');
+});
 test('high finger', () => {
   const n = FT.parseChunk('G3"_2').notes[0];
   assert.strictEqual(n.high, true); assert.strictEqual(n.low, false); assert.strictEqual(n.dur, 2);
