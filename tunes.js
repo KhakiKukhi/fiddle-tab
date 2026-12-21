@@ -190,27 +190,42 @@ A3.E0 E1.E0 A3.E0 E1.E0 | A3 A1 A1 A0 | A3.E0 E1.E0 A3.E0 E1.E0 | A3_4 |
     name: "LotM",
     origin: "From a score · 6/8",
     beats: 6, bpm: 150, strings: "G, D, A & E strings",
-    notes: "6/8 counted in eighths: each eighth is one beat, so _3 is half a bar (the score's dotted crotchet = 50 becomes 150). E2' is G natural; G3\" is C# (high 3). Lines 9 and 10 drop an octave onto the G and D strings. One slur, line 15.",
+    notes: "6/8 counted in eighths: each eighth is one beat, so _3 is half a bar (the score's dotted crotchet = 50 becomes 150). E2' is G natural; G3\" is C# (high 3). Lines 9 and 10 drop an octave onto the G and D strings. One slur, bar 59. Lyrics follow the score: one [cell] per note, [] where the voice holds or rests; bars 33–48 and the ending are instrumental.",
     text: `
 A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+[Cast] [and] [Cry] | [Cast] [and] [Cry] | [raise] [the] [mil-] [-lion] | [py-] [-lons] [high]
 A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+[all] [our] [kin] [were] | [bound] [to] [fly] | [for] [that] [far] [sho-] [-re] [for-] | [-lorn] []
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+[on] [ward] [high] [] | [on] [ward] [high] | [who] [but] [we] [may] | [tame] [the] [sky]
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+[who] [but] [we] [shall] | [dis-] [-tant] [die] | [on] [that] [far] [sho-] [-re] [for-] | [-lorn] []
 A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+[vel-] [-vet] [blue the] | [mea-] [-dows] [lie] | [though] [the] [haugh-] [-ty] | [ones] [de-] [-fy]
 A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+[gold] [shall] [ne-] [-ver] | [break] [our] [tie] | [to] [that] [far] [sho-] [-re] [for-] | [-lorn] []
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+[on] [ward] [hie] [] | [on] [ward] [hie] | [who] [but] [we] [may] | [tame] [the] [sky]
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_2 A1 D3_2 D1 |
+[who] [but] [we] [shall] | [dis-] [-tant] [die] | [on] [that] [far] [sho-] [-re] [for-] | [-lorn] [] [] []
 G2_2 D2 D2_3 | D0_2 G3" G2_3 | G2_2 G3" D0_2 D1 | D0_2 G3" G3"_3 |
 G2_2 D2 D2_2 D2 | D3_2 D1 D2_3 | G2 G3" D0 D0 G3" G1 | G2_3 D1_3 |
 A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
 A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
 A1_2 E1 E1_3 | A3_2 A2 A1_3 | A1_2 A2 A3_2 E0 | A3_2 A2 A2_3 |
+[mouth] [to] [mouth] | [eye] [to] [eye] | [sleep] [where] [co-] [-mets] | [whis-] [-per] [by]
 A1_2 E1 E1_2 E1 | E2'_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+[sleep] [while] [con-] [-stel-] | [-la-] [-tions] [sigh] | [of] [that] [far] [sho-] [-re] [for-] | [-lorn] []
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'-E1_2 E0 A3_2 E0 | A2_2 A1 A2_3 |
+[on] [ward] [hie] [] | [on] [ward] [hie] | [who] [but] [we] [may] | [tame] [the] [sky]
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_3 E1_3 |
+[who] [but] [we] [shall] | [dis-] [-tant] [die] | [on] [that] [far] [sho-] [-re] [for-] | [-lorn] [Ooh]
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | E2'_2 E1 E0_2 A3 | A2_2 A1 A2_3 |
+[on] [ward] [high] [] | [on] [ward] [high] | [who] [but] [we] [may] | [tame] [the] [sky]
 A3_2 A2 A3_2 E0 | E1_2 E0 E1_3 | A1 A2 A3 A3 A2 A0 | A1_2 A1 A1_2 A1 |
+[who] [but] [we] [shall] | [dis-] [-tant] [die] | [on] [that] [far] [sho-] [-re] [for-] | [-lorn] [] [] []
 A1 A2 E0 E3_2 E2' | E1_2 E0 A3_2 A3 | A1 A2 A3 E0_2 A2 | A3_2 A3 A3_2 A3 |
+[on] [that] [far] [shore] [for-] | [-lorn] [] [] []
 A3 E0 E1 E3_2 E2' | E1_6 | z_6 |
 `,
   },
